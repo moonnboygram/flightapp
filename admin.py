@@ -7,6 +7,8 @@ import tkinter.messagebox as message
 import sqlite3
 search_visible = False
 import subprocess
+from tkinter import ttk
+from tkinter import END
 
 #CRUD
 # C = create 
@@ -17,6 +19,22 @@ import subprocess
 def frontdesk():
     subprocess.Popen(["python", "office.py"])
 
+
+def fetch_data():
+    con = sqlite3.connect("Airline.db")
+    cur = con.cursor()
+    cur.execute(""" select * from flights 
+                """)
+    
+    rows = cur.fetchall()
+    con.close
+    return rows
+
+def display_data():
+    for row in fetch_data():
+        tree.insert("", END, value = row)
+
+        
 def add():
     flight_number = entry1.get()
     origin = entry2.get()
@@ -34,7 +52,7 @@ def add():
                     values(?,?,?,?,?)""",(flight_number, origin, departure_time, arrival_time, destination))
         message.showinfo("Alert", "Record Sent To Flight Table")
         con.commit()
-        con.close()
+        con.close() 
         
         entry1.delete(0, tk.END)
         entry2.delete(0, tk.END)
@@ -198,11 +216,24 @@ btnUpdate.place (x = 295, y = 180)
 btnDelete = tk.Button (leftframe, text = "Delete Flight", bg= "#ffffff", fg="#000000", command = delete)
 btnDelete.place (x = 390, y = 180)
 
-labelfront = tk.Button(master, text = "Go to front desk", font = ("verdana", 30, "bold"),bg = "white",
+labelfront = tk.Button(master, text = "Go to front desk", font = ("verdana", 15, "bold"),bg = "white",
                        fg="#3b3b3f", command = frontdesk)
-labelfront.place (x = 600, y =80)
+labelfront.place (x = 640, y =100)
 
 rightframe = tk.Frame (master, width = 500, height = 1000, bg = "#80184c")
 rightframe.place(x = 500, y = 150)
 
+labelright = tk.Label (rightframe, text = "Flight Booking")
+labelright.place(x= 0, y = 0)
+
+cols = ["ID", "Flight number", "0rigin", "Departure_time", "Arrival_time", "Destination" ]
+tree = ttk.Treeview (rightframe, columns = cols, show = "headings")
+
+for col in cols:
+    tree.heading(col, text = col)
+    tree.column(col, width = 80)
+
+tree.place (x = 0, y = 50)
+
+display_data()
 master.mainloop()
